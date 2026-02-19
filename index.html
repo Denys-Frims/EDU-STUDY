@@ -1,0 +1,487 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WEB TECH REVISOR</title>
+    <style>
+        /* Modern CSS Variables & Reset */
+        :root {
+            --primary: #4f46e5;
+            --primary-hover: #4338ca;
+            --bg: #f8fafc;
+            --text: #1e293b;
+            --card-bg: #ffffff;
+            --correct-bg: #dcfce7;
+            --correct-border: #22c55e;
+            --wrong-bg: #fee2e2;
+            --wrong-border: #ef4444;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background-color: var(--bg);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* Navigation */
+        .navbar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 1.2rem 5%;
+            background: var(--card-bg);
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+        }
+
+        .logo { font-size: 1.5rem; font-weight: bold; color: var(--primary); }
+        .nav-links { list-style: none; display: flex; gap: 20px; }
+        .nav-links button { 
+            background: none; border: none; color: var(--text); 
+            font-size: 1rem; font-weight: 600; cursor: pointer; transition: color 0.3s;
+        }
+        .nav-links button:hover { color: var(--primary); }
+
+        /* Pages */
+        .page { display: none; padding: 40px 5%; max-width: 1200px; margin: 0 auto; }
+        .page.active { display: block; animation: fadeIn 0.4s ease; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* Hero Section */
+        .hero { text-align: center; margin-bottom: 40px; }
+        .hero h1 { font-size: 2.5rem; margin-bottom: 10px; color: var(--primary); }
+        .hero p { font-size: 1.1rem; color: #64748b; }
+
+        /* Grid Layout */
+        .category-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 20px;
+        }
+
+        .card {
+            background: var(--card-bg);
+            padding: 30px 20px;
+            border-radius: 12px;
+            text-align: center;
+            cursor: pointer;
+            border: 2px solid transparent;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+        }
+
+        .card:hover {
+            transform: translateY(-5px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 15px rgba(79, 70, 229, 0.1);
+        }
+
+        .card h3 { font-size: 1.2rem; margin-bottom: 8px; }
+        .card p { color: #64748b; font-size: 0.9rem; }
+
+        /* Quiz Interface */
+        .quiz-container {
+            max-width: 800px;
+            margin: 0 auto;
+            background: var(--card-bg);
+            padding: 40px;
+            border-radius: 16px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.08);
+        }
+
+        .quiz-header {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+            font-size: 0.9rem;
+            color: #64748b;
+            font-weight: 600;
+            text-transform: uppercase;
+        }
+
+        h2#question-text { font-size: 1.4rem; margin-bottom: 30px; }
+
+        .option-btn {
+            display: block;
+            width: 100%;
+            padding: 16px 20px;
+            margin: 12px 0;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            background: white;
+            cursor: pointer;
+            font-size: 1rem;
+            text-align: left;
+            transition: all 0.2s;
+        }
+
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--primary);
+            background: #e0e7ff;
+        }
+
+        /* Feedback States */
+        .option-btn.correct {
+            background: var(--correct-bg) !important;
+            border-color: var(--correct-border) !important;
+            color: #166534;
+            font-weight: bold;
+        }
+
+        .option-btn.wrong {
+            background: var(--wrong-bg) !important;
+            border-color: var(--wrong-border) !important;
+            color: #991b1b;
+        }
+
+        .feedback { font-size: 1.2rem; font-weight: bold; margin-top: 20px; }
+        
+        .explanation {
+            margin-top: 15px;
+            padding: 20px;
+            background: #eff6ff;
+            border-left: 5px solid var(--primary);
+            border-radius: 0 8px 8px 0;
+            display: none;
+            color: #1e293b;
+        }
+
+        .btn-primary {
+            display: inline-block;
+            margin-top: 25px;
+            padding: 12px 24px;
+            background: var(--primary);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            width: 100%;
+            transition: background 0.3s;
+        }
+
+        .btn-primary:hover { background: var(--primary-hover); }
+
+        /* Results Page */
+        .results-container { text-align: center; }
+        .score-display { font-size: 4rem; font-weight: bold; color: var(--primary); margin: 20px 0; }
+
+        /* Mobile Adjustments */
+        @media (max-width: 600px) {
+            .quiz-container { padding: 25px 15px; }
+            h2#question-text { font-size: 1.2rem; }
+            .hero h1 { font-size: 2rem; }
+        }
+    </style>
+</head>
+<body>
+
+    <nav class="navbar">
+        <div class="logo">WEBTECH REVISOR</div>
+        <ul class="nav-links">
+            <li><button onclick="showPage('home')">Dashboard</button></li>
+        </ul>
+    </nav>
+
+    <section id="home" class="page active">
+        <div class="hero">
+            <h1>EDUQUIZ</h1>
+            <p>Select a lecture topic to begin testing your knowledge.</p>
+        </div>
+        <div class="category-grid" id="category-grid">
+            </div>
+    </section>
+
+    <section id="quiz-page" class="page">
+        <div class="quiz-container">
+            <div class="quiz-header">
+                <span id="category-name">Category</span>
+                <span>Question <span id="q-num">1</span> / <span id="q-total">10</span></span>
+            </div>
+            <h2 id="question-text">Loading question...</h2>
+            
+            <div id="options-container"></div>
+            
+            <div id="feedback" class="feedback"></div>
+            <div id="explanation" class="explanation"></div>
+            
+            <button id="next-btn" class="btn-primary" onclick="nextQuestion()" style="display:none;">Next Question</button>
+        </div>
+    </section>
+
+    <section id="results-page" class="page">
+        <div class="quiz-container results-container">
+            <h2>Module Completed!</h2>
+            <p>Here is your final score for <strong id="result-category"></strong>:</p>
+            <div class="score-display"><span id="final-score">0</span> / <span id="final-total">0</span></div>
+            <button class="btn-primary" onclick="showPage('home')">Return to Dashboard</button>
+        </div>
+    </section>
+
+    <script>
+        // Expanded Database with 120 Questions (12 per category)
+        const quizDatabase = {
+            "Lecture 1: Protocols": [
+                { q: "What does 'HTTP' stand for?", options: ["Hyperlink Text Transmission Protocol", "Hyper Text Transfer Protocol", "High Transfer Text Protocol", "Hyperlink Technology Protocol"], answer: "Hyper Text Transfer Protocol", exp: "HTTP stands for Hyper Text Transfer Protocol. It is the foundation of data communication for the World Wide Web." },
+                { q: "Which protocol is used for transferring files between a client and a server on a network?", options: ["HTTP", "SMTP", "FTP", "TELNET"], answer: "FTP", exp: "FTP stands for File Transfer Protocol, specifically designed for transferring files over a network." },
+                { q: "In the context of the Internet, what does TCP/IP stand for?", options: ["Technical Control Protocol / Internet Protocol", "Transmission Control Protocol / Internet Protocol", "Transfer Connection Process / Inter-network Protocol", "Total Communication Program / Internal Protocol"], answer: "Transmission Control Protocol / Internet Protocol", exp: "TCP/IP is the foundational suite of communication protocols used to interconnect network devices on the internet." },
+                { q: "Which organization is responsible for making Web standards?", options: ["Microsoft", "The World Wide Web Consortium (W3C)", "Google", "CERN"], answer: "The World Wide Web Consortium (W3C)", exp: "The W3C is the main international standards organization for the World Wide Web." },
+                { q: "Which protocol is used specifically for sending email messages?", options: ["HTTP", "FTP", "SMTP", "UDP"], answer: "SMTP", exp: "SMTP stands for Simple Mail Transfer Protocol, which is the industry standard for sending emails." },
+                { q: "How does packet switching contribute to Internet reliability?", options: ["It prevents any data from being lost.", "It allows data to take multiple paths to reach a destination.", "It makes the connection faster than a dedicated line.", "It encrypts all data automatically."], answer: "It allows data to take multiple paths to reach a destination.", exp: "Packet switching breaks data into blocks and routes them dynamically, so if one path fails, the packets can take another route." },
+                { q: "Which layer of the TCP/IP model is responsible for routing packets across different networks?", options: ["Application Layer", "Transport Layer", "Internet/Network Layer", "Link Layer"], answer: "Internet/Network Layer", exp: "The Internet layer, also known as the Network layer, handles the routing of packets across boundaries." },
+                { q: "What is the standard port number for unsecured HTTP traffic?", options: ["21", "443", "80", "25"], answer: "80", exp: "Port 80 is the default port for HTTP traffic, whereas HTTPS uses port 443." },
+                { q: "What is the primary function of a DNS (Domain Name System) server?", options: ["To store website files.", "To translate human-readable domain names into IP addresses.", "To encrypt web traffic.", "To provide high-speed internet access."], answer: "To translate human-readable domain names into IP addresses.", exp: "DNS acts like the phonebook of the internet, matching domain names (like google.com) to their IP addresses." },
+                { q: "Which protocol is 'stateless,' meaning the server does not retain user data between requests?", options: ["FTP", "TCP", "HTTP", "SSH"], answer: "HTTP", exp: "HTTP is a stateless protocol, which is why developers use cookies and sessions to remember users." },
+                { q: "What does the 'S' in HTTPS stand for?", options: ["Standard", "Secure", "Server", "Simple"], answer: "Secure", exp: "HTTPS stands for Hyper Text Transfer Protocol Secure, meaning the connection is encrypted." },
+                { q: "In a URL, what does the 'path' part (e.g., /images/logo.png) specify?", options: ["The protocol used.", "The specific resource or file on the server.", "The domain name.", "The port number."], answer: "The specific resource or file on the server.", exp: "The path comes after the domain name and tells the server exactly which file or directory you want to access." }
+            ],
+            "Lecture 1 (Intro): Web Tech": [
+                { q: "What is the primary difference between the Internet and the World Wide Web (WWW)?", options: ["They are exactly the same thing.", "The Internet is the infrastructure; the Web is a service on top of it.", "The Web is the hardware; the Internet is the software.", "The Internet only uses cables; the Web only uses wireless."], answer: "The Internet is the infrastructure; the Web is a service on top of it.", exp: "The Internet is a global network of networks, while the WWW is a collection of information accessed via the Internet." },
+                { q: "Which of the following is considered a 'Frontend' technology?", options: ["PHP", "MySQL", "HTML", "Python"], answer: "HTML", exp: "HTML, along with CSS and JavaScript, is a frontend technology that runs in the user's browser." },
+                { q: "What is the standard markup language used for designing web pages?", options: ["CSS", "PHP", "HTML", "Java"], answer: "HTML", exp: "HTML (HyperText Markup Language) provides the fundamental structure for web pages." },
+                { q: "Which of these is a Backend technology used for server-side logic?", options: ["React", "Node.js", "CSS", "HTML"], answer: "Node.js", exp: "Node.js allows developers to execute JavaScript on the server side (backend)." },
+                { q: "What does a Web Server do?", options: ["It creates the visual layout of a page.", "It stores and serves web content to browsers upon request.", "It is a program used to browse the internet.", "It is a physical cable connecting computers."], answer: "It stores and serves web content to browsers upon request.", exp: "Web servers host website files and deliver them over the internet when a user requests them." },
+                { q: "Which technology adds interactivity and dynamic content to a website?", options: ["HTML", "CSS", "JavaScript", "SQL"], answer: "JavaScript", exp: "While HTML provides structure and CSS provides styling, JavaScript makes the webpage interactive." },
+                { q: "Which of these is a widely used JavaScript library/framework for building user interfaces?", options: ["Django", "React", "MySQL", "Express"], answer: "React", exp: "React is a highly popular frontend library built by Facebook for creating user interfaces." },
+                { q: "What does a Web Browser do?", options: ["It creates the HTML code for a website.", "It interprets HTML/CSS/JS and renders it into a visual page.", "It stores the website's database.", "It hosts the domain name."], answer: "It interprets HTML/CSS/JS and renders it into a visual page.", exp: "Browsers like Chrome or Safari read code and convert it into the visual website you see." },
+                { q: "Which of the following is a 'NoSQL' database?", options: ["MySQL", "PostgreSQL", "MongoDB", "SQL Server"], answer: "MongoDB", exp: "MongoDB stores data in flexible, JSON-like documents rather than traditional relational tables." },
+                { q: "What is the main role of 'Backend' development?", options: ["Designing the layout and colors.", "Managing data processing, server logic, and databases.", "Writing the HTML structure.", "Creating animations for the browser."], answer: "Managing data processing, server logic, and databases.", exp: "The backend is the 'under-the-hood' machinery that handles data, logic, and server operations." },
+                { q: "Which technology is commonly used for server-side scripting in the Microsoft ecosystem?", options: ["PHP", "ASP.NET", "Perl", "Ruby"], answer: "ASP.NET", exp: "ASP.NET is Microsoft's robust server-side web application framework." },
+                { q: "What is a 'Static' web page?", options: ["A page that changes based on user input.", "A page that displays the same content for every visitor.", "A page that uses a database to generate content.", "A page that only contains images."], answer: "A page that displays the same content for every visitor.", exp: "Static pages are delivered to the user exactly as they are stored, without dynamic database content." }
+            ],
+            "Lecture 2: HTML Basics": [
+                { q: "Choose the correct HTML element for the largest heading:", options: ["<head>", "<h6>", "<h1>", "<heading>"], answer: "<h1>", exp: "The <h1> tag defines the most important and largest heading on an HTML page." },
+                { q: "What is the correct HTML element for inserting a line break?", options: ["<lb>", "<break>", "<br>", "<newline>"], answer: "<br>", exp: "The <br> tag is an empty element that forces a line break without starting a new paragraph." },
+                { q: "Who originally developed HTML while at CERN in 1991?", options: ["Bill Gates", "Tim Berners-Lee", "Håkon Wium Lie", "Mark Zuckerberg"], answer: "Tim Berners-Lee", exp: "Sir Tim Berners-Lee invented HTML and the World Wide Web while working at CERN." },
+                { q: "How do you write a comment in HTML?", options: ["// This is a comment", "/* This is a comment */", "", "' This is a comment"], answer: "", exp: "HTML comments start with ." },
+                { q: "Which character is used to indicate an end tag in HTML?", options: ["<", "^", "/", "*"], answer: "/", exp: "Forward slashes (/) denote closing tags in HTML, such as </p>." },
+                { q: "Which tag is used to define the title of an HTML document (shown in the browser's tab)?", options: ["<head>", "<title>", "<meta>", "<header>"], answer: "<title>", exp: "The <title> tag is placed inside the <head> section and dictates the text shown in the browser tab." },
+                { q: "Which attribute is used to provide an alternative text for an image if it cannot be displayed?", options: ["title", "src", "alt", "longdesc"], answer: "alt", exp: "The 'alt' attribute provides fallback text for screen readers or if the image fails to load." },
+                { q: "What is the correct HTML for creating a hyperlink?", options: ["<a url='http://www.google.com'>Google</a>", "<a href='http://www.google.com'>Google</a>", "<a>http://www.google.com</a>", "<link src='http://www.google.com'>Google</link>"], answer: "<a href='http://www.google.com'>Google</a>", exp: "The <a> (anchor) tag uses the 'href' attribute to define the hyperlink destination." },
+                { q: "Which HTML element is used to specify a footer for a document or section?", options: ["<bottom>", "<section>", "<footer>", "<meta>"], answer: "<footer>", exp: "The semantic <footer> tag represents the footer of a document or section." },
+                { q: "How do you create an image as a link in HTML?", options: ["Nest the <img> tag inside an <a> tag.", "Nest the <a> tag inside an <img> tag.", "Use the href attribute within the <img> tag.", "This is not possible in HTML."], answer: "Nest the <img> tag inside an <a> tag.", exp: "By wrapping an <img> tag with an <a> tag, the entire image becomes a clickable hyperlink." },
+                { q: "Which tag is used to define a container for an external application or interactive content (like a plugin)?", options: ["<object>", "<embed>", "<applet>", "Both <object> and <embed>"], answer: "Both <object> and <embed>", exp: "Both the <object> and <embed> tags are used to embed external resources or plugins into an HTML document." },
+                { q: "What does the <meta charset='UTF-8'> tag do?", options: ["It sets the background color.", "It tells the browser which character encoding to use for the text.", "It links to a CSS file.", "It defines the keywords for search engines."], answer: "It tells the browser which character encoding to use for the text.", exp: "UTF-8 covers almost all characters and symbols in the world, ensuring text displays correctly." }
+            ],
+            "Lecture 3: Tables & Lists": [
+                { q: "Which tag is used to create a table row?", options: ["<td>", "<th>", "<tr>", "<table-row>"], answer: "<tr>", exp: "The <tr> (table row) tag defines a row within an HTML table." },
+                { q: "How can you make a numbered (ordered) list?", options: ["<ul>", "<list>", "<ol>", "<dl>"], answer: "<ol>", exp: "The <ol> tag stands for Ordered List, which automatically numbers its <li> elements." },
+                { q: "Which table tag is used specifically for the header cell of a table?", options: ["<td>", "<header>", "<th>", "<head>"], answer: "<th>", exp: "The <th> (table header) tag creates a header cell, which is typically bold and centered by default." },
+                { q: "What is the purpose of the <caption> tag in a table?", options: ["To add a border to the table.", "To provide a title for the table.", "To define a column group.", "To set the background color of the table."], answer: "To provide a title for the table.", exp: "The <caption> tag acts as a semantic title or description attached directly to a <table>." },
+                { q: "Which attribute is used to merge two or more columns in a single table cell?", options: ["rowspan", "cellspacing", "colspan", "width"], answer: "colspan", exp: "The 'colspan' attribute tells the browser how many columns a single cell should span across." },
+                { q: "According to modern standards, when should tables be used?", options: ["For the general layout of the whole website.", "Only when the information is naturally tabular (like data).", "For aligning images and text side-by-side.", "To create navigation menus."], answer: "Only when the information is naturally tabular (like data).", exp: "Using tables for layout is outdated; CSS should be used for layout, and tables reserved strictly for structured data." },
+                { q: "Which tag is used to group the body content in an HTML table?", options: ["<thead>", "<tfoot>", "<tbody>", "<main>"], answer: "<tbody>", exp: "The <tbody> tag encapsulates the main data rows of a table." },
+                { q: "What is the correct HTML for a Description List?", options: ["<ul>", "<ol>", "<dl>", "<list>"], answer: "<dl>", exp: "The <dl> tag creates a description list, used in conjunction with <dt> and <dd>." },
+                { q: "Which attribute is used to merge two or more rows in a single table cell?", options: ["colspan", "rowspan", "cellmerge", "span"], answer: "rowspan", exp: "The 'rowspan' attribute allows a cell to stretch vertically across multiple rows." },
+                { q: "In a description list (<dl>), which tag defines the term (name)?", options: ["<dt>", "<dd>", "<li>", "<term>"], answer: "<dt>", exp: "The <dt> tag defines the term, while <dd> provides the actual description for it." },
+                { q: "Which table attribute is used to add space between the cell wall and the cell content?", options: ["cellspacing", "border", "cellpadding", "margin"], answer: "cellpadding", exp: "Cellpadding adds breathing room inside the cell, pushing content away from the borders." },
+                { q: "Which table attribute is used to add space between the cells themselves?", options: ["cellpadding", "cellspacing", "gap", "border-spacing"], answer: "cellspacing", exp: "Cellspacing controls the gap between adjacent cells in a table layout." }
+            ],
+            "Lecture 4: HTML Forms": [
+                { q: "Which tag is used to create an HTML form for user input?", options: ["<input>", "<form>", "<select>", "<fieldset>"], answer: "<form>", exp: "The <form> element wraps all input controls and defines how data should be submitted." },
+                { q: "Which attribute of the <form> tag specifies where to send the form data?", options: ["method", "type", "action", "name"], answer: "action", exp: "The 'action' attribute contains the URL or path to the server-side script that processes the form." },
+                { q: "What is the correct HTML for making a checkbox?", options: ["<checkbox>", "<input type=\"check\">", "<input type=\"checkbox\">", "<check>"], answer: "<input type=\"checkbox\">", exp: "Setting the type attribute to 'checkbox' creates a toggleable square box for the user." },
+                { q: "Which <input> type is used to create a drop-down selection list?", options: ["<input type=\"dropdown\">", "<list>", "<select>", "<option>"], answer: "<select>", exp: "The <select> element creates a drop-down menu, which is then populated with <option> tags." },
+                { q: "What is the default 'method' for transferring form data if none is specified?", options: ["post", "put", "get", "send"], answer: "get", exp: "If the method is omitted, the browser defaults to 'get', appending form data to the URL." },
+                { q: "Which form control is used for multi-line text input?", options: ["<input type=\"text\">", "<input type=\"textarea\">", "<textarea>", "<textbox>"], answer: "<textarea>", exp: "The <textarea> element allows users to type multiple lines of text, unlike standard text inputs." },
+                { q: "Which input type is best for selecting exactly one option from a list of choices?", options: ["type=\"checkbox\"", "type=\"radio\"", "type=\"text\"", "type=\"button\""], answer: "type=\"radio\"", exp: "Radio buttons (when grouped by the same 'name' attribute) force the user to select only one option." },
+                { q: "What is the purpose of the <label> tag in a form?", options: ["To group several controls together.", "To provide a clickable text description for an input element.", "To send data to the server.", "To create a drop-down menu."], answer: "To provide a clickable text description for an input element.", exp: "Labels improve accessibility and usability; clicking the label focuses or toggles its associated input." },
+                { q: "Which attribute is used to pre-fill an input field with a value?", options: ["placeholder", "value", "name", "text"], answer: "value", exp: "The 'value' attribute defines the initial text or data assigned to an input field." },
+                { q: "What is the purpose of the fieldset tag?", options: ["To create a submit button.", "To group related elements in a form with a border around them.", "To define a password field.", "To create a multi-line text area."], answer: "To group related elements in a form with a border around them.", exp: "The <fieldset> tag groups logically related inputs, drawing a box around them." },
+                { q: "Which attribute is used to specify the maximum number of characters allowed in an <input> field?", options: ["size", "length", "maxlength", "limit"], answer: "maxlength", exp: "The 'maxlength' attribute prevents the user from typing more characters than the specified limit." },
+                { q: "What does the <input type=\"reset\"> button do?", options: ["It submits the form to the server.", "It clears all the input fields in the form to their default values.", "It reloads the web page.", "It deletes the user's account."], answer: "It clears all the input fields in the form to their default values.", exp: "A reset button immediately wipes user input and restores the form to its original state." }
+            ],
+            "Lecture 5: CSS Intro": [
+                { q: "What does CSS stand for?", options: ["Creative Style Sheets", "Cascading Style Sheets", "Computer Style Sheets", "Colorful Style Sheets"], answer: "Cascading Style Sheets", exp: "CSS (Cascading Style Sheets) is the language used to style and format HTML documents." },
+                { q: "Which HTML tag is used to define an internal style sheet?", options: ["<css>", "<script>", "<style>", "<link>"], answer: "<style>", exp: "Internal CSS is placed within the <style> tags inside the <head> section of an HTML document." },
+                { q: "What is the correct CSS syntax to change the background color?", options: ["bgcolor: yellow;", "color: yellow;", "background-color: yellow;", "background:yellow;"], answer: "background-color: yellow;", exp: "The specific CSS property for altering the background color of an element is 'background-color'." },
+                { q: "How do you insert a comment in a CSS file?", options: ["// this is a comment", "/* this is a comment */", "", "' this is a comment"], answer: "/* this is a comment */", exp: "CSS comments are enclosed entirely between /* and */ markers." },
+                { q: "Which property is used to change the text color of an element?", options: ["text-color", "fgcolor", "color", "font-color"], answer: "color", exp: "In CSS, the 'color' property dictates the foreground color (usually text) of an element." },
+                { q: "Which CSS property is used to make text bold?", options: ["font: bold;", "style: bold;", "font-weight: bold;", "text-style: bold;"], answer: "font-weight: bold;", exp: "The 'font-weight' property specifies the thickness of the font characters." },
+                { q: "Where in an HTML document is the correct place to refer to an external style sheet?", options: ["In the <body> section", "At the end of the document", "In the <head> section", "Inside a <div> section"], answer: "In the <head> section", exp: "External stylesheets are linked using the <link> tag, which must be placed inside the <head>." },
+                { q: "Which CSS property is used to change the font of an element?", options: ["font-style", "font-family", "font-weight", "text-font"], answer: "font-family", exp: "The 'font-family' property specifies the typeface (like Arial or Times New Roman) to be used." },
+                { q: "How do you make each word in a text start with a capital letter using CSS?", options: ["text-style: capitalize", "transform: capitalize", "text-transform: capitalize", "font-variant: capitalize"], answer: "text-transform: capitalize", exp: "The 'text-transform' property can alter the capitalization of text without changing the HTML." },
+                { q: "Which property is used to change the left margin of an element?", options: ["padding-left", "indent", "margin-left", "left-margin"], answer: "margin-left", exp: "To target just the space on the left outside the border, use 'margin-left'." },
+                { q: "What is the correct CSS to make all <p> elements blue?", options: ["<p style='color:blue;'>", "p {color: blue;}", "all.p {color: blue;}", "p {text-color: blue;}"], answer: "p {color: blue;}", exp: "This is a basic element selector. It targets the 'p' tag and applies the color property." },
+                { q: "Which selector is used to style an element when a user moves the mouse over it?", options: [":active", ":visited", ":hover", ":focus"], answer: ":hover", exp: "The :hover pseudo-class is applied when the user's cursor points at the element." }
+            ],
+            "Lecture 6: CSS Box Model": [
+                { q: "What are the four components of the CSS Box Model?", options: ["Font, Color, Size, Style", "Content, Padding, Border, Margin", "Header, Body, Footer, Sidebar", "Position, Float, Clear, Display"], answer: "Content, Padding, Border, Margin", exp: "Every HTML element is wrapped in a box consisting of Content (center), Padding, Border, and Margin (outermost)." },
+                { q: "Which part of the box model is the space inside the border, around the content?", options: ["Margin", "Border", "Padding", "Outline"], answer: "Padding", exp: "Padding clears an area around the content, inside the element's border." },
+                { q: "What is the default value of the position property in CSS?", options: ["relative", "absolute", "static", "fixed"], answer: "static", exp: "By default, elements are 'static' and follow the normal document flow." },
+                { q: "Which property is used to move an element to the left or right, allowing text to wrap around it?", options: ["position", "align", "float", "display"], answer: "float", exp: "The 'float' property pushes an element to the side of its container, letting text wrap alongside it." },
+                { q: "How do you select an element with the id 'demo'?", options: [".demo", "demo", "#demo", "*demo"], answer: "#demo", exp: "In CSS, the hash or pound symbol (#) is used to target a specific ID." },
+                { q: "In the Box Model, which area is the outermost space outside the border?", options: ["Padding", "Margin", "Content", "Background"], answer: "Margin", exp: "Margin pushes other elements away, creating space outside the border." },
+                { q: "When using the padding property with four values (e.g., padding: 10px 5px 15px 20px;), what is the order?", options: ["Top, Left, Bottom, Right", "Top, Right, Bottom, Left", "Bottom, Left, Top, Right", "Left, Right, Top, Bottom"], answer: "Top, Right, Bottom, Left", exp: "Shorthand properties apply values in a clockwise direction starting from the top." },
+                { q: "If you set an element's width to 100px, padding to 10px, and border to 5px, what is its total visual width (in standard box model)?", options: ["100px", "120px", "130px", "115px"], answer: "130px", exp: "Total width = Content (100) + Left Padding (10) + Right Padding (10) + Left Border (5) + Right Border (5) = 130px." },
+                { q: "Which property is used to change the list style of an unordered list to 'square'?", options: ["list-type: square;", "list-style-type: square;", "bullet-type: square;", "type: square;"], answer: "list-style-type: square;", exp: "The 'list-style-type' property alters the appearance of the list item marker." },
+                { q: "How do you make a list that lists its items with squares?", options: ["list-style-type: square;", "list-type: square;", "ol {list-style-type: square;}", "ul {list-style-type: square;}"], answer: "ul {list-style-type: square;}", exp: "You target the unordered list (ul) and apply the list-style-type property." },
+                { q: "Which property is used to specify whether the content of an element should be clipped if it overflows its box?", options: ["display", "visibility", "overflow", "clip"], answer: "overflow", exp: "The 'overflow' property manages content that is too large to fit inside its assigned bounding box." },
+                { q: "What does margin: auto; do for a fixed-width block element?", options: ["It removes all margins.", "It centers the element horizontally within its container.", "It centers the element vertically.", "It makes the element take up the full width."], answer: "It centers the element horizontally within its container.", exp: "Setting the left and right margins to 'auto' forces the browser to split the available horizontal space evenly." }
+            ],
+            "Lecture 7: CSS Positioning": [
+                { q: "Which position value keeps an element in the same place even if the page is scrolled?", options: ["relative", "absolute", "fixed", "static"], answer: "fixed", exp: "Fixed positioning locks the element to the browser viewport, meaning it won't move when scrolling." },
+                { q: "What does the z-index property control?", options: ["The zoom level of the page.", "The horizontal alignment of elements.", "The stack order (which element is in front of others).", "The transparency of an element."], answer: "The stack order (which element is in front of others).", exp: "Z-index handles the Z-axis; a higher number places the element 'in front' of elements with lower numbers." },
+                { q: "Which CSS property is used to 'clear' the effect of a float?", options: ["float: none;", "display: block;", "clear: both;", "position: static;"], answer: "clear: both;", exp: "The 'clear' property ensures an element drops below any floated elements preceding it." },
+                { q: "How do you select all <p> elements with the class name 'highlight'?", options: ["p#highlight", "p .highlight", "p.highlight", "#p highlight"], answer: "p.highlight", exp: "To chain an element to a class without spaces, write the element name followed immediately by the dot and class name." },
+                { q: "Which element is typically used as a generic container to group block-level elements for styling?", options: ["<span>", "<div>", "<section>", "<article>"], answer: "<div>", exp: "The <div> tag is a block-level container with no specific semantic meaning, perfect for layout styling." },
+                { q: "If an element has position: relative;, how are top and left properties applied?", options: ["Relative to the browser window.", "Relative to its normal position.", "Relative to the nearest positioned ancestor.", "They are not applied at all."], answer: "Relative to its normal position.", exp: "Relative positioning offsets the element from where it would naturally sit in the normal document flow." },
+                { q: "Which position value removes an element from the normal document flow and positions it relative to its nearest positioned ancestor?", options: ["relative", "absolute", "static", "fixed"], answer: "absolute", exp: "Absolute positioning takes the element out of the flow entirely and places it based on its closest relative/absolute parent." },
+                { q: "What is the difference between display: none; and visibility: hidden;?", options: ["They are identical.", "display: none removes the element from the layout; visibility: hidden hides it but keeps the space it occupied.", "visibility: hidden removes the element from the layout; display: none keeps the space.", "display: none only works for images."], answer: "display: none removes the element from the layout; visibility: hidden hides it but keeps the space it occupied.", exp: "Display:none effectively deletes the element from the flow, whereas visibility:hidden just makes it invisible but leaves a gap." },
+                { q: "How do you select an element with the class 'header' that is inside a <div>?", options: ["div.header", "div #header", ".header div", "div .header"], answer: "div .header", exp: "A space between selectors acts as a descendant combinator, meaning 'select .header that is inside a div'." },
+                { q: "Which CSS property is used to specify the transparency of an element?", options: ["filter", "transparency", "opacity", "overlay"], answer: "opacity", exp: "The 'opacity' property alters the transparency level, with 0 being fully transparent and 1 being fully opaque." },
+                { q: "What happens to other elements when an element is floated?", options: ["They overlap the floated element.", "They shift to make room, and text flows around it.", "They are pushed to the next page.", "They disappear."], answer: "They shift to make room, and text flows around it.", exp: "Floats pull an element to the side, and subsequent normal flow content will wrap around it." },
+                { q: "What is a 'CSS Reset'?", options: ["A way to delete all your CSS code.", "A set of styles aimed at reducing browser inconsistencies by providing a 'clean slate.'", "A command to restart the browser.", "A way to undo the last style change."], answer: "A set of styles aimed at reducing browser inconsistencies by providing a 'clean slate.'", exp: "Because different browsers have different default styles, a CSS reset overrides them to ensure uniform starting layouts." }
+            ],
+            "Lecture 8: Responsive Design": [
+                { q: "What is the purpose of the <meta name=\"viewport\" ...> tag?", options: ["To improve SEO rankings.", "To control the page's dimensions and scaling on different devices.", "To link to an external CSS file.", "To define the character encoding."], answer: "To control the page's dimensions and scaling on different devices.", exp: "The viewport meta tag tells mobile browsers how to adjust the page's scaling and width." },
+                { q: "Bootstrap’s grid system is based on how many columns?", options: ["10", "12", "16", "8"], answer: "12", exp: "Bootstrap divides the screen width into 12 equal columns, allowing for highly flexible grid layouts." },
+                { q: "What is the design approach emphasized by Bootstrap?", options: ["Desktop-first", "Content-first", "Mobile-first", "Graphics-first"], answer: "Mobile-first", exp: "Bootstrap prioritizes mobile styling first, scaling up the design as the screen gets wider." },
+                { q: "Which Bootstrap class provides a full-width container that spans the entire width of the viewport?", options: [".container", ".container-fluid", ".row", ".col-12"], answer: ".container-fluid", exp: "While '.container' has a max-width, '.container-fluid' spans 100% of the screen width continuously." },
+                { q: "In Bootstrap, which class is used for medium-sized screen column control?", options: [".col-sm", ".col-md", ".col-lg", ".col-xs"], answer: ".col-md", exp: "The 'md' stands for medium devices (like tablets), dictating how columns behave at that breakpoint." },
+                { q: "What is the main goal of Responsive Web Design?", options: ["To make websites load faster.", "To make web pages look good on all devices (desktops, tablets, phones).", "To use more images and videos.", "To hide information from mobile users."], answer: "To make web pages look good on all devices (desktops, tablets, phones).", exp: "Responsive design ensures content flows and scales seamlessly to fit any screen size." },
+                { q: "Which CSS rule is used to apply different styles for different media types/devices?", options: ["@import", "@media", "@responsive", "@device"], answer: "@media", exp: "Media queries (@media) allow you to apply CSS conditionally based on screen width, height, or orientation." },
+                { q: "In Bootstrap, which class is used to create a responsive, fixed-width container?", options: [".container-fluid", ".container", ".row", ".col"], answer: ".container", exp: "The '.container' class provides a responsive fixed width that changes size at specific screen breakpoints." },
+                { q: "What does the class .col-sm-6 mean in Bootstrap?", options: ["The column takes up 6 units on small screens and larger.", "The column takes up 6 pixels on small screens.", "The column is hidden on small screens.", "There are 6 columns in total."], answer: "The column takes up 6 units on small screens and larger.", exp: "Because Bootstrap is a 12-column grid, .col-sm-6 means the column spans 50% of the width on small devices and up." },
+                { q: "Which Bootstrap class is used to add a basic table style (padding and horizontal dividers)?", options: [".table-style", ".table", ".pure-table", ".grid-table"], answer: ".table", exp: "Simply adding the '.table' class applies Bootstrap's clean, modern styling to an HTML table." },
+                { q: "What is a 'Breakpoint' in responsive design?", options: ["A bug in the code.", "The specific screen width where the layout changes via media queries.", "The point where the server stops responding.", "The end of a line of code."], answer: "The specific screen width where the layout changes via media queries.", exp: "Breakpoints are the pixel values in CSS where your site's layout adjusts to accommodate the screen size." },
+                { q: "Why is 'Mobile-First' design recommended?", options: ["Because mobile phones are more expensive.", "It encourages simplicity and ensures a good experience on the most common devices.", "Because CSS doesn't work well on desktops.", "To prevent desktop users from seeing the site."], answer: "It encourages simplicity and ensures a good experience on the most common devices.", exp: "Starting with mobile forces you to prioritize essential content and scale up features gracefully for larger screens." }
+            ],
+            "Lecture 9-10: XML": [
+                { q: "What does XML stand for?", options: ["eXtra Modern Link", "eXtensible Markup Language", "Example Markup Language", "X-Markup Language"], answer: "eXtensible Markup Language", exp: "XML is 'extensible' because it allows you to define your own customized tags." },
+                { q: "What is the main difference between HTML and XML?", options: ["HTML is for data storage; XML is for data display.", "HTML has predefined tags; XML allows you to define your own tags.", "XML is only for the internet; HTML is for everything.", "There is no difference."], answer: "HTML has predefined tags; XML allows you to define your own tags.", exp: "HTML is about displaying data with fixed tags; XML is about structuring data with custom tags." },
+                { q: "Which of the following is a 'well-formed' XML tag?", options: ["<Message> Hello </message>", "<message> Hello </message>", "<message> Hello <message>", "<message Hello /message>"], answer: "<message> Hello </message>", exp: "XML is strictly case-sensitive and requires matching start and end tags." },
+                { q: "What does DTD stand for in XML?", options: ["Data Type Definition", "Document Type Definition", "Direct Table Declaration", "Document Text Design"], answer: "Document Type Definition", exp: "A DTD defines the structure and the legal elements and attributes of an XML document." },
+                { q: "Which statement is true regarding XML tags?", options: ["They are not case-sensitive.", "They must be properly nested.", "They can contain spaces.", "They do not need closing tags."], answer: "They must be properly nested.", exp: "Unlike old versions of HTML, XML enforces strict nesting rules; tags opened inside other tags must be closed inside them." },
+                { q: "What is the purpose of an XML Schema?", options: ["To style the XML document.", "To define the structure and legal elements of an XML document.", "To convert XML to HTML.", "To provide a user interface for XML data."], answer: "To define the structure and legal elements of an XML document.", exp: "XML Schemas (XSD) are a modern, more powerful XML-based alternative to DTDs for validating structure." },
+                { q: "Is XML case-sensitive?", options: ["No", "Yes", "Only for attributes", "Only for the root element"], answer: "Yes", exp: "Unlike HTML, XML is strictly case-sensitive. `<Tag>` and `<tag>` are treated as two different elements." },
+                { q: "Which of the following is NOT a requirement for a 'Well-formed' XML document?", options: ["Must have a root element.", "All tags must be closed.", "Must be linked to a CSS file.", "Tags must be properly nested."], answer: "Must be linked to a CSS file.", exp: "An XML document does not need a CSS file to be syntactically valid (well-formed); CSS is only for presentation." },
+                { q: "What is the purpose of the XML Prolog? (e.g., <?xml version=\"1.0\" ... ?>)", options: ["To define the first element.", "To provide metadata about the XML version and encoding used.", "To link to a database.", "To display a message to the user."], answer: "To provide metadata about the XML version and encoding used.", exp: "The prolog is optional but highly recommended; it sits at the top of the file to inform the parser about the version and character encoding." },
+                { q: "In XML DTD, what does the plus sign + mean after an element name?", options: ["The element is optional (0 or 1).", "The element must appear one or more times.", "The element must appear exactly once.", "The element can appear zero or more times."], answer: "The element must appear one or more times.", exp: "The '+' modifier means the element is required at least once, but can repeat multiple times." },
+                { q: "What is a 'Root Element' in XML?", options: ["The very first line of the code.", "The parent element that encloses all other elements in the document.", "An element that has no attributes.", "The element used for styling."], answer: "The parent element that encloses all other elements in the document.", exp: "A well-formed XML document must have exactly one root element that wraps around all other content." },
+                { q: "Which technology is used to transform XML data into other formats like HTML or PDF?", options: ["CSS", "XSLT (Extensible Stylesheet Language Transformations)", "DTD", "SQL"], answer: "XSLT (Extensible Stylesheet Language Transformations)", exp: "XSLT is a powerful language specifically designed for parsing and transforming XML documents into other readable formats." }
+            ]
+        };
+
+        // Application State
+        let currentCategory = '';
+        let currentQuestionIndex = 0;
+        let score = 0;
+
+        // Initialization
+        window.onload = () => {
+            const grid = document.getElementById('category-grid');
+            for (const category in quizDatabase) {
+                const card = document.createElement('div');
+                card.className = 'card';
+                card.onclick = () => startQuiz(category);
+                card.innerHTML = `
+                    <h3>${category}</h3>
+                    <p>${quizDatabase[category].length} Questions</p>
+                `;
+                grid.appendChild(card);
+            }
+        };
+
+        // Navigation Functions
+        function showPage(pageId) {
+            document.querySelectorAll('.page').forEach(p => p.classList.remove('active'));
+            document.getElementById(pageId).classList.add('active');
+        }
+
+        function startQuiz(category) {
+            currentCategory = category;
+            currentQuestionIndex = 0;
+            score = 0;
+            
+            document.getElementById('category-name').innerText = category;
+            document.getElementById('q-total').innerText = quizDatabase[category].length;
+            
+            loadQuestion();
+            showPage('quiz-page');
+        }
+
+        // Quiz Engine
+        function loadQuestion() {
+            const data = quizDatabase[currentCategory][currentQuestionIndex];
+            
+            document.getElementById('q-num').innerText = currentQuestionIndex + 1;
+            document.getElementById('question-text').innerText = data.q;
+            
+            const optionsContainer = document.getElementById('options-container');
+            optionsContainer.innerHTML = '';
+            
+            // Reset Feedback Areas
+            document.getElementById('feedback').innerText = '';
+            document.getElementById('explanation').style.display = 'none';
+            document.getElementById('next-btn').style.display = 'none';
+
+            // Generate Option Buttons
+            data.options.forEach(opt => {
+                const btn = document.createElement('button');
+                btn.className = 'option-btn';
+                btn.innerText = opt;
+                btn.onclick = () => evaluateAnswer(btn, opt, data.answer, data.exp);
+                optionsContainer.appendChild(btn);
+            });
+        }
+
+        function evaluateAnswer(clickedBtn, selectedOption, correctOption, explanationText) {
+            const buttons = document.querySelectorAll('.option-btn');
+            
+            // Disable all buttons after selection
+            buttons.forEach(btn => {
+                btn.disabled = true;
+                if (btn.innerText === correctOption) {
+                    btn.classList.add('correct');
+                } else if (btn.innerText === selectedOption) {
+                    btn.classList.add('wrong');
+                }
+            });
+
+            // Update feedback logic
+            const feedbackEl = document.getElementById('feedback');
+            if (selectedOption === correctOption) {
+                score++;
+                feedbackEl.innerHTML = "🎉 Correct! Spot on.";
+                feedbackEl.style.color = "#166534";
+            } else {
+                feedbackEl.innerHTML = "❌ Wrong. Better luck next time!";
+                feedbackEl.style.color = "#991b1b";
+            }
+
+            // Show explanation and next button
+            const expEl = document.getElementById('explanation');
+            expEl.innerHTML = `<strong>Lecture Note:</strong> ${explanationText}`;
+            expEl.style.display = 'block';
+            
+            document.getElementById('next-btn').style.display = 'inline-block';
+        }
+
+        function nextQuestion() {
+            currentQuestionIndex++;
+            if (currentQuestionIndex < quizDatabase[currentCategory].length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        function showResults() {
+            document.getElementById('result-category').innerText = currentCategory;
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('final-total').innerText = quizDatabase[currentCategory].length;
+            showPage('results-page');
+        }
+    </script>
+</body>
+</html>
